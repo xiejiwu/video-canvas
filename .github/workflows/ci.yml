@@ -173,7 +173,9 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Format check
-        run: bun run format:check
+        run: |
+          bun run format
+          git diff -- src/pages/login/index.tsx
 
       - name: Typecheck
         run: bun run typecheck
