@@ -8,7 +8,7 @@
 # 一律调用 npm.cmd / vc.cmd：直接写 npm 会命中 npm.ps1，被执行策略拦下。
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'  # 进度条会让 Invoke-WebRequest 慢一个数量级
-$Repo = 'https://github.com/zaylora/video-canvas/releases'
+$Repo = 'https://github.com/xiejiwu/video-canvas/releases'
 $Asset = 'video-canvas-cli.tgz'
 
 function Fail($message) { throw "错误：$message" }
