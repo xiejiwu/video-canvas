@@ -28,7 +28,7 @@ services:
       retries: 12
 
   backend:
-    image: ${IMAGE_REGISTRY:-ghcr.io}/${IMAGE_OWNER:-zaylora}/video-canvas-backend:${IMAGE_TAG:-latest}
+    image: ${IMAGE_REGISTRY:-ghcr.io}/${IMAGE_OWNER:-xiejiwu}/video-canvas-backend:${IMAGE_TAG:-latest}
     restart: unless-stopped
     environment:
       APP_SERVER_MODE: release
@@ -88,7 +88,7 @@ services:
         condition: service_healthy
 
   plugin-runner:
-    image: ${IMAGE_REGISTRY:-ghcr.io}/${IMAGE_OWNER:-zaylora}/video-canvas-backend:${IMAGE_TAG:-latest}
+    image: ${IMAGE_REGISTRY:-ghcr.io}/${IMAGE_OWNER:-xiejiwu}/video-canvas-backend:${IMAGE_TAG:-latest}
     logging: *default-logging
     restart: always
     network_mode: none
@@ -122,7 +122,7 @@ services:
       start_period: 3s
 
   web:
-    image: ${IMAGE_REGISTRY:-ghcr.io}/${IMAGE_OWNER:-zaylora}/video-canvas-web:${IMAGE_TAG:-latest}
+    image: ${IMAGE_REGISTRY:-ghcr.io}/${IMAGE_OWNER:-xiejiwu}/video-canvas-web:${IMAGE_TAG:-latest}
     restart: unless-stopped
     ports:
       - "${WEB_PORT:-33030}:80"
@@ -138,7 +138,7 @@ services:
   # AGENT_ID_KEY 必须和 backend 对外 ID 的编码密钥一致（backend 用配置文件里的 id_key，镜像里默认就是 id_key；
   # 改过 backend 的密钥才需要在 .env 里设 AGENT_ID_KEY）。不一致时 agent 启动后自检会发现，/health 报不健康。
   agent:
-    image: ${IMAGE_REGISTRY:-ghcr.io}/${IMAGE_OWNER:-zaylora}/video-canvas-agent:${IMAGE_TAG:-latest}
+    image: ${IMAGE_REGISTRY:-ghcr.io}/${IMAGE_OWNER:-xiejiwu}/video-canvas-agent:${IMAGE_TAG:-latest}
     logging: *default-logging
     restart: unless-stopped
     environment:
@@ -191,7 +191,7 @@ services:
   # 它只执行镜像自带的 update.sh（备份 → 拉镜像 → 重建 → 等就绪 → 失败回退），只接受 backend 发来的版本号。
   # 升级时它自己不会被重建；要升级 updater 本身，在本目录再执行一次第 2 步。
   updater:
-    image: ${IMAGE_REGISTRY:-ghcr.io}/${IMAGE_OWNER:-zaylora}/video-canvas-updater:${IMAGE_TAG:-latest}
+    image: ${IMAGE_REGISTRY:-ghcr.io}/${IMAGE_OWNER:-xiejiwu}/video-canvas-updater:${IMAGE_TAG:-latest}
     profiles: ["updater"]
     restart: unless-stopped
     environment:

@@ -60,7 +60,7 @@ while [ $# -gt 0 ]; do
     *) echo "[错误] 不支持的参数：$1" >&2; usage >&2; exit 2 ;;
   esac
 done
-TAG="${TAG#v}"
+REQUESTED_REF="$TAG"
 [ -z "$STATUS_FILE" ] || mkdir -p "$(dirname "$STATUS_FILE")"
 case "$KEEP_BACKUPS" in ''|*[!0-9]*) echo "[错误] --keep-backups 应为正整数" >&2; exit 2 ;; esac
 case "$TIMEOUT" in ''|*[!0-9]*) echo "[错误] --timeout 应为秒数" >&2; exit 2 ;; esac
@@ -142,6 +142,19 @@ env_value() {
   grep -E "^$1=" "$ENV_FILE" | tail -n1 | cut -d= -f2- || true
 }
 
+set_image_owner() {
+  local owner
+  owner="$(env_value IMAGE_OWNER)"
+  if [ -z "$owner" ] || [ "$owner" = "zaylora" ]; then
+    if grep -qE '^IMAGE_OWNER=' "$ENV_FILE"; then
+      sed -i.bak 's|^IMAGE_OWNER=.*|IMAGE_OWNER=xiejiwu|' "$ENV_FILE" && rm -f "$ENV_FILE.bak"
+    else
+      printf '\nIMAGE_OWNER=xiejiwu\n' >> "$ENV_FILE"
+    fi
+    echo "==> Docker 镜像仓库已切换为 ghcr.io/xiejiwu"
+  fi
+}
+
 set_tag() {
   if grep -qE '^IMAGE_TAG=' "$ENV_FILE"; then
     sed -i.bak "s|^IMAGE_TAG=.*|IMAGE_TAG=$1|" "$ENV_FILE" && rm -f "$ENV_FILE.bak"
@@ -150,23 +163,26 @@ set_tag() {
   fi
 }
 
-# latest_release 读 GitHub 上最新正式版本的版本号（不含 v）
+# 返回 Release 的原始 tag，兼容历史 0.8.4 与 v0.8.5。
 latest_release() {
   command -v curl >/dev/null 2>&1 || return 1
   curl -fsSL --max-time 15 -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/releases/latest" \
-    | grep -m1 '"tag_name"' | sed -E 's/.*"tag_name"[[:space:]]*:[[:space:]]*"v?([^"]+)".*/\1/'
+    | grep -m1 '"tag_name"' | sed -E 's/.*"tag_name"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/'
 }
 
 OLD_TAG="$(env_value IMAGE_TAG)"
 OLD_TAG="${OLD_TAG:-latest}"
-if [ -z "$TAG" ]; then
-  TAG="$(latest_release || true)"
-  [ -n "$TAG" ] || fail failed "无法从 GitHub 获取最新版本号，请用 --tag 指定，如 --tag 0.4.0"
+if [ -z "$REQUESTED_REF" ]; then
+  REQUESTED_REF="$(latest_release || true)"
+  [ -n "$REQUESTED_REF" ] || fail failed "无法从 GitHub 获取最新 Release tag，请用 --tag 指定，如 --tag 0.8.5"
 fi
+NEW_REF="$REQUESTED_REF"
+TAG="${REQUESTED_REF#v}"
 NEW_TAG="$TAG"
 PG_USER="$(env_value POSTGRES_USER)"; PG_USER="${PG_USER:-postgres}"
 PG_DB="$(env_value POSTGRES_DB)"; PG_DB="${PG_DB:-video_canvas}"
 
+set_image_owner
 echo "==> 部署目录：$ROOT"
 status prepare running "当前版本 $OLD_TAG，目标版本 $NEW_TAG"
 if [ "$NEW_TAG" = "latest" ] || [ "$OLD_TAG" = "latest" ]; then
@@ -240,7 +256,7 @@ rollback() {
 [ "$NEW_TAG" != "$OLD_TAG" ] && set_tag "$NEW_TAG"
 
 status compose running "获取 $NEW_TAG 的 docker-compose.yml"
-ref="v$NEW_TAG"
+ref="$NEW_REF"
 [ "$NEW_TAG" = "latest" ] && ref="master"
 if command -v curl >/dev/null 2>&1 && curl -fsSL --max-time 30 "$RAW/$ref/docker-compose.yml" -o "$COMPOSE_FILE.next"; then
   if ! cmp -s "$COMPOSE_FILE.next" "$COMPOSE_FILE"; then

@@ -34,14 +34,16 @@ docker info >/dev/null 2>&1 || { echo "[错误] Docker daemon 未运行。" >&2;
 
 rand() { openssl rand -hex 32 2>/dev/null || head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
 
-# 默认部署最新的正式版本，并把具体版本号写进 .env：用 latest 时 update.sh 无法确认版本，失败也无法回退
+# 保留 Release 的原始 tag（兼容历史 0.8.4 与 v0.8.5），镜像版本统一去掉 v。
 if [ -z "$TAG" ]; then
-  TAG="$(curl -fsSL --max-time 15 -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/releases/latest" \
-    | grep -m1 '"tag_name"' | sed -E 's/.*"tag_name"[[:space:]]*:[[:space:]]*"v?([^"]+)".*/\1/' || true)"
-  [ -n "$TAG" ] || { echo "[错误] 无法从 GitHub 获取最新版本号，请用 --tag 指定，如 --tag 0.4.0" >&2; exit 1; }
+  RELEASE_REF="$(curl -fsSL --max-time 15 -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/releases/latest" \
+    | grep -m1 '"tag_name"' | sed -E 's/.*"tag_name"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/' || true)"
+  [ -n "$RELEASE_REF" ] || { echo "[错误] 无法从 GitHub 获取最新 Release tag，请用 --tag 指定。" >&2; exit 1; }
+else
+  RELEASE_REF="$TAG"
 fi
-TAG="${TAG#v}"
-REF="v$TAG"
+TAG="${RELEASE_REF#v}"
+REF="$RELEASE_REF"
 [ "$TAG" = "latest" ] && REF="master"
 
 mkdir -p "$DIR"
@@ -67,9 +69,16 @@ WEB_PORT=$PORT
 UPDATER_TOKEN=$(rand)
 # 画布 Agent 是独立的服务，backend 和它靠这个令牌互相认；请当作密码保管
 AGENT_SERVICE_TOKEN=$(rand)
+IMAGE_OWNER=xiejiwu
 EOF
 )
   echo "    请备份 $DIR/.env：APP_AI_SECRET_KEY 丢失后，已加密保存的密钥无法解密。"
+fi
+# 将旧部署的镜像 owner 迁移到新仓库；保留其他部署密钥和配置。
+if grep -qE '^IMAGE_OWNER=' .env; then
+  sed -i.bak 's/^IMAGE_OWNER=.*/IMAGE_OWNER=xiejiwu/' .env && rm -f .env.bak
+else
+  printf '\nIMAGE_OWNER=xiejiwu\n' >> .env
 fi
 # 老部署的 .env 里没有 Agent 服务令牌（旧版本的 Agent 跑在 backend 容器里）：补一个，否则 backend 启用 Agent 时拒绝启动
 if ! grep -qE '^AGENT_SERVICE_TOKEN=.{32,}' .env; then
