@@ -86,8 +86,31 @@ if ! grep -qE '^AGENT_SERVICE_TOKEN=.{32,}' .env; then
   echo "==> 已在 .env 里补上 AGENT_SERVICE_TOKEN"
 fi
 
-echo "==> 拉取镜像并启动"
+echo "==> 拉取镜像"
 docker compose pull
+
+# bind mount 会遮蔽镜像内 /app/data/assets 的属主；部署前按镜像中的 app 用户修正宿主机目录。
+ensure_assets_permissions() {
+  local assets_dir="$DIR/data/assets" backend_image app_uid app_gid
+  backend_image="$(docker compose images -q backend | head -n1)"
+  [ -n "$backend_image" ] || { echo "[错误] 无法确定 Backend 镜像，不能设置图片目录权限。" >&2; exit 1; }
+  app_uid="$(docker run --rm --entrypoint sh "$backend_image" -c 'id -u app' 2>/dev/null)" || {
+    echo "[错误] 无法读取 Backend 镜像中的 app UID。" >&2; exit 1;
+  }
+  app_gid="$(docker run --rm --entrypoint sh "$backend_image" -c 'id -g app' 2>/dev/null)" || {
+    echo "[错误] 无法读取 Backend 镜像中的 app GID。" >&2; exit 1;
+  }
+  case "$app_uid:$app_gid" in *[!0-9:]*|:|*: ) echo "[错误] Backend app UID/GID 无效：$app_uid:$app_gid" >&2; exit 1 ;; esac
+  mkdir -p "$assets_dir"
+  chown "$app_uid:$app_gid" "$assets_dir"
+  find "$assets_dir" -mindepth 1 -type d -exec chown "$app_uid:$app_gid" {} +
+  chmod 755 "$assets_dir"
+  find "$assets_dir" -mindepth 1 -type d -exec chmod u+rwx {} +
+  echo "    图片目录权限已设置：$assets_dir（app=$app_uid:$app_gid）"
+}
+ensure_assets_permissions
+
+echo "==> 启动服务"
 docker compose up -d --remove-orphans
 
 echo "==> 等待服务就绪"
