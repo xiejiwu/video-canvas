@@ -10,7 +10,7 @@
 #   VC_DOWNLOAD_BASE  换成镜像地址（GitHub 访问不畅时），目录下要有同名的 .tgz 与 .tgz.sha256
 set -eu
 
-REPO="https://github.com/zaylora/video-canvas/releases"
+REPO="https://github.com/xiejiwu/video-canvas/releases"
 ASSET="video-canvas-cli.tgz"
 
 say() { printf '%s\n' "$*"; }
