@@ -123,10 +123,10 @@ Want to share it with a team, or keep your data in your own hands? DUANJU.DIY ca
 The server needs [Docker](https://docs.docker.com/get-docker/) (with Compose v2) and `curl`. There is no need to clone the repository:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/zaylora/video-canvas/master/scripts/deploy.sh | bash
+curl -fsSL https://raw.githubusercontent.com/xiejiwu/video-canvas/master/scripts/deploy.sh | bash
 ```
 
-When it finishes, open `http://{your-ip}:38080`. When accessing through an IP or a domain, pass the matching address with `--origin`, e.g. `bash -s -- --origin http://{your-ip}:38080`; otherwise the cross-origin check rejects requests.
+When it finishes, open `http://{your-ip}:33030`. When accessing through an IP or a domain, pass the matching address with `--origin`, e.g. `bash -s -- --origin http://{your-ip}:33030`; otherwise the cross-origin check rejects requests.
 
 > Before running a remote script, read [`scripts/deploy.sh`](scripts/deploy.sh) and make sure you are comfortable with what it does.
 
