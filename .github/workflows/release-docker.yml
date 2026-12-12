@@ -6,7 +6,7 @@ on:
     tags:
       - "v*"
       - "[0-9]*"
-  # 手动发布：在 Actions 页面选择工作流，并输入已存在的版本 Tag。
+  # 手动发布：可选择代码来源分支/提交，并输入要发布的版本号。
   workflow_dispatch:
     inputs:
       release_tag:
@@ -14,6 +14,11 @@ on:
         required: true
         type: string
         default: "v0.8.4"
+      source_ref:
+        description: "手动发布时使用的代码分支或提交（默认 master；无需预先创建版本 Tag）"
+        required: true
+        type: string
+        default: "master"
 
 concurrency:
   group: release-docker-${{ github.ref }}
@@ -36,7 +41,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.release_tag || github.ref }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.source_ref || github.ref }}
       - name: Resolve release version
         id: release
         env:
@@ -98,7 +103,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.release_tag || github.ref }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.source_ref || github.ref }}
 
       - name: Set up Go
         uses: actions/setup-go@v6
@@ -168,7 +173,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.release_tag || github.ref }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.source_ref || github.ref }}
 
       - name: Resolve source metadata
         id: source
@@ -310,7 +315,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.release_tag || github.ref }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.source_ref || github.ref }}
 
       - name: Set up Node
         uses: actions/setup-node@v4
