@@ -20,11 +20,20 @@ echo "$*" >> "$FAKE_DIR/calls.log"
 rc() { cat "$FAKE_DIR/$1" 2>/dev/null || echo "${2:-0}"; }
 case "$1" in
   info) exit 0 ;;
+  run)
+    case "$*" in
+      *"id -u app"*) printf '100\n' ;;
+      *"id -g app"*) printf '101\n' ;;
+    esac
+    exit 0 ;;
   compose)
     shift
     case "$1" in
       version) exit 0 ;;
       pull) exit "$(rc pull_rc)" ;;
+      config)
+        [ "$2" = "--images" ] && printf 'ghcr.io/xiejiwu/video-canvas-backend:1.1.0\n'
+        exit 0 ;;
       ps)
         case "$*" in
           *--format*) cat "$FAKE_DIR/health" ;;
@@ -65,6 +74,8 @@ func newEnv(t *testing.T) *env {
 		}
 	}
 	write(filepath.Join(e.bin, "docker"), fakeDocker, 0o755)
+	// update.sh 会对宿主机素材目录执行 chown；测试中模拟该命令，避免 CI 用户尝试修改临时目录属主。
+	write(filepath.Join(e.bin, "chown"), "#!/bin/sh\necho \"chown $*\" >> \"$FAKE_DIR/calls.log\"\nexit 0\n", 0o755)
 	write(filepath.Join(e.bin, "curl"), "#!/bin/sh\nexit 22\n", 0o755) // 取不到新版 compose 文件：沿用本地的
 	envFile := "IMAGE_TAG=1.0.0\nPOSTGRES_USER=postgres\nPOSTGRES_DB=video_canvas\nAGENT_SERVICE_TOKEN=" + strings.Repeat("a", 64) + "\n"
 	write(filepath.Join(e.root, ".env"), envFile, 0o644)
