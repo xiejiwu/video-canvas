@@ -24,7 +24,7 @@ function mountDialog(copy: () => Promise<boolean>) {
   );
 }
 
-describe("连镜 CLI 弹窗", () => {
+describe("DUANJU.DIY CLI 弹窗", () => {
   test("顶部是一排主流 Agent 的图标，每个都有可读的名字", async () => {
     const { unmount } = await mountDialog(async () => true);
     for (const agent of CLI_AGENTS) {
@@ -38,7 +38,7 @@ describe("连镜 CLI 弹窗", () => {
   test("只有一张 CLI 卡片：标题、复制按钮与能力清单，不放详细指南", async () => {
     const { unmount } = await mountDialog(async () => true);
     const text = body().textContent ?? "";
-    expect(text).toContain("在你的 Agent 里用连镜创作");
+    expect(text).toContain("在你的 Agent 里使用 DUANJU.DIY 创作");
     expect(text).toContain("画布 CLI");
     for (const item of CLI_FEATURE_GROUPS.flat()) expect(text).toContain(item);
     expect(copyButton()).toBeDefined();
