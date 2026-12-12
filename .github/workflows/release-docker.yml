@@ -31,6 +31,7 @@ jobs:
     outputs:
       release_tag: ${{ steps.release.outputs.tag }}
       release_version: ${{ steps.release.outputs.version }}
+      minor_version: ${{ steps.release.outputs.minor }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -46,16 +47,9 @@ jobs:
             exit 1
           fi
           echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
-          echo "version=${RELEASE_TAG#v}" >> "$GITHUB_OUTPUT"
-
-      - name: Validate release tag
-        env:
-          RELEASE_TAG: ${{ github.event.inputs.release_tag || github.ref_name }}
-        run: |
-          if [[ ! "$RELEASE_TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
-            echo "Invalid release tag: $RELEASE_TAG (expected vMAJOR.MINOR.PATCH)"
-            exit 1
-          fi
+          VERSION_VALUE="${RELEASE_TAG#v}"
+          echo "version=$VERSION_VALUE" >> "$GITHUB_OUTPUT"
+          echo "minor=${VERSION_VALUE%.*}" >> "$GITHUB_OUTPUT"
 
       - name: Read confirmed release notes
         env:
@@ -197,6 +191,7 @@ jobs:
           tags: |
             type=raw,value=${{ needs.validate.outputs.release_tag }}
             type=raw,value=${{ needs.validate.outputs.release_version }}
+            type=raw,value=${{ needs.validate.outputs.minor_version }}
             type=raw,value=latest
 
       - name: Docker metadata (web)
@@ -207,6 +202,7 @@ jobs:
           tags: |
             type=raw,value=${{ needs.validate.outputs.release_tag }}
             type=raw,value=${{ needs.validate.outputs.release_version }}
+            type=raw,value=${{ needs.validate.outputs.minor_version }}
             type=raw,value=latest
 
       - name: Docker metadata (agent)
@@ -217,6 +213,7 @@ jobs:
           tags: |
             type=raw,value=${{ needs.validate.outputs.release_tag }}
             type=raw,value=${{ needs.validate.outputs.release_version }}
+            type=raw,value=${{ needs.validate.outputs.minor_version }}
             type=raw,value=latest
 
       - name: Docker metadata (updater)
@@ -227,6 +224,7 @@ jobs:
           tags: |
             type=raw,value=${{ needs.validate.outputs.release_tag }}
             type=raw,value=${{ needs.validate.outputs.release_version }}
+            type=raw,value=${{ needs.validate.outputs.minor_version }}
             type=raw,value=latest
 
       - name: Set up QEMU
