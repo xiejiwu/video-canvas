@@ -1,5 +1,5 @@
 #!/bin/sh
-# 连镜（video-canvas）命令行一键安装：装 CLI 并把配套技能装进终端助手。
+# DUANJU.DIY（video-canvas）命令行一键安装：装 CLI 并把配套技能装进终端助手。
 # 用法：curl -fsSL <站点>/api/v1/cli/install.sh | sh
 #
 # 安装包来自 GitHub Release（每次发版附带 video-canvas-cli.tgz 与它的 .sha256），
