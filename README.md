@@ -129,10 +129,10 @@ DUANJU.DIY帮你拆出角色和分镜，在画布上连成流程，一步步做�
 服务器需要安装 [Docker](https://docs.docker.com/get-docker/)（含 Compose v2）和 `curl`。无需先克隆仓库：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/zaylora/video-canvas/master/scripts/deploy.sh | bash
+curl -fsSL https://raw.githubusercontent.com/xiejiwu/video-canvas/master/scripts/deploy.sh | bash
 ```
 
-完成后访问 `http://{你的ip}:38080`。通过 IP 或域名访问时，需用 `--origin` 指定对应的访问地址，如 `bash -s -- --origin http://{你的ip}:38080`，否则跨域校验会拒绝请求。
+完成后访问 `http://{你的ip}:33030`。通过 IP 或域名访问时，需用 `--origin` 指定对应的访问地址，如 `bash -s -- --origin http://{你的ip}:33030`，否则跨域校验会拒绝请求。
 
 > 运行远程脚本前，建议先阅读 [`scripts/deploy.sh`](scripts/deploy.sh) 并确认脚本内容。
 

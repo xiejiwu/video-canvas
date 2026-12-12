@@ -44,7 +44,7 @@ function getDestination(search: string) {
 
 /**
  * 登录页（设计稿 docs/品牌包装/登录与首页改版原型）：整屏是一块深色舞台，
- * 顶栏是连镜 Logo 和 Slogan，中间是「从一句话，到一部片。」（末尾的词轮换）和一颗写想法的胶囊；
+ * 顶栏是 DUANJU.DIY Logo 和 Slogan，中间是「从一句话，到一部片。」（末尾的词轮换）和一颗写想法的胶囊；
  * 点「开始创作」胶囊原地展开成登录 / 注册卡片，写下的想法登录后带到创作页。成功后黑场里亮出 Logo 和欢迎语，再进首页。
  * 保留 ?next= 跳转和 ?tab=register；带着 next 或 tab 来的（被拦截到登录页、点了注册链接）直接展开卡片。
  * 进页面先取 /auth/config：注册关闭时不显示注册入口；无需验证码时（首个账号）隐藏验证码。
@@ -107,7 +107,7 @@ export default function Login() {
   /** 登录 / 注册成功：带上想法，盖上欢迎过渡，稍后进首页（减少动态效果时立刻进） */
   const enter = (name: string) => {
     saveCarry(idea.trim());
-    setWelcome(name ? `欢迎，${name}` : "欢迎来到连镜");
+    setWelcome(name ? `欢迎，${name}` : "欢迎来到 DUANJU.DIY");
     enterTimer.current = window.setTimeout(
       () => navigate(destination, { replace: true }),
       reducedMotion ? 0 : ENTER_MS,
@@ -150,7 +150,7 @@ export default function Login() {
       <header className="absolute inset-x-0 top-0 z-10 flex h-16 items-center justify-between px-4 md:h-18 md:px-8">
         <div className="flex items-center gap-2.5 text-lg font-semibold tracking-wide">
           <Logo size={32} bright />
-          连镜
+          DUANJU.DIY
           <span className="border-stage-glass-border text-on-stage-muted ml-1 border-l pl-3 text-[13px] font-normal tracking-normal max-md:hidden">
             {BRAND_SLOGAN}
           </span>
@@ -208,7 +208,7 @@ export default function Login() {
             open={cardOpen}
             idea={idea}
             title={
-              activeMode === "login" ? "登录" : activeMode === "forgot" ? "找回密码" : "加入连镜"
+              activeMode === "login" ? "登录" : activeMode === "forgot" ? "找回密码" : "加入 DUANJU.DIY"
             }
             onIdeaChange={setIdea}
             onStart={() => openCard(registerOpen ? "register" : "login")}

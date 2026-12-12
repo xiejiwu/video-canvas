@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # 生产环境更新脚本（Linux / macOS），无需克隆仓库，可直接通过管道运行：
-#   curl -fsSL https://raw.githubusercontent.com/zaylora/video-canvas/master/scripts/update.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/xiejiwu/video-canvas/master/scripts/update.sh | bash
 #
 # 流程：改 IMAGE_TAG → 取目标版本的 compose 文件 → 确保有 Agent 服务令牌 → 拉镜像 → 备份数据库和 Agent 的数据（在线）→ 重建 → 等新版本健康
 # 任何一步失败都会退回更新前的 IMAGE_TAG 和 compose 文件。后台「一键升级」（updater 容器）调用的也是这个脚本。
 set -euo pipefail
 
-REPO="zaylora/video-canvas"
+REPO="xiejiwu/video-canvas"
 RAW="https://raw.githubusercontent.com/$REPO"
 ROOT=""
 TAG=""

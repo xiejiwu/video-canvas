@@ -1,12 +1,12 @@
 import { findNav } from "@/pages/admin/admin-nav";
 
 /** 应用名：所有标签页标题的末尾 */
-export const APP_NAME = "连镜";
+export const APP_NAME = "DUANJU.DIY";
 
 /**
  * 拼浏览器标签页标题：各段用「 - 」连接，末尾固定是应用名，空段忽略
  * @param parts 从具体到概括的各段，如 ["模型渠道", "后台管理"]
- * @returns 如「模型渠道 - 后台管理 - 连镜」
+ * @returns 如「模型渠道 - 后台管理 - DUANJU.DIY」
  */
 export function formatPageTitle(...parts: (string | null | undefined)[]): string {
   return [...parts.map((part) => part?.trim()), APP_NAME].filter(Boolean).join(" - ");
