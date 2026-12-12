@@ -92,7 +92,7 @@ docker compose pull
 # bind mount 会遮蔽镜像内 /app/data/assets 的属主；部署前按镜像中的 app 用户修正宿主机目录。
 ensure_assets_permissions() {
   local assets_dir="$DIR/data/assets" backend_image app_uid app_gid
-  backend_image="$(docker compose images -q backend | head -n1)"
+  backend_image="$(docker compose config --images | grep 'video-canvas-backend:' | head -n1)"
   [ -n "$backend_image" ] || { echo "[错误] 无法确定 Backend 镜像，不能设置图片目录权限。" >&2; exit 1; }
   app_uid="$(docker run --rm --entrypoint sh "$backend_image" -c 'id -u app' 2>/dev/null)" || {
     echo "[错误] 无法读取 Backend 镜像中的 app UID。" >&2; exit 1;
@@ -100,7 +100,7 @@ ensure_assets_permissions() {
   app_gid="$(docker run --rm --entrypoint sh "$backend_image" -c 'id -g app' 2>/dev/null)" || {
     echo "[错误] 无法读取 Backend 镜像中的 app GID。" >&2; exit 1;
   }
-  case "$app_uid:$app_gid" in *[!0-9:]*|:|*: ) echo "[错误] Backend app UID/GID 无效：$app_uid:$app_gid" >&2; exit 1 ;; esac
+  case "$app_uid:$app_gid" in *[!0-9:]*|:|*:) echo "[错误] Backend app UID/GID 无效：$app_uid:$app_gid" >&2; exit 1 ;; esac
   mkdir -p "$assets_dir"
   chown "$app_uid:$app_gid" "$assets_dir"
   find "$assets_dir" -mindepth 1 -type d -exec chown "$app_uid:$app_gid" {} +
