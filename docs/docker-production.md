@@ -28,7 +28,7 @@ POSTGRES_PASSWORD=change-this
 APP_JWT_SECRET=change-this
 APP_AI_SECRET_KEY=change-this
 APP_SERVER_ALLOWED_ORIGINS=https://canvas.example.com
-WEB_PORT=38080
+WEB_PORT=33030
 ```
 
 登录 GHCR 后启动：
@@ -47,7 +47,7 @@ docker compose up -d
 
 数据库结构由后端镜像里内嵌的迁移文件决定。新版本的 backend 启动时会先执行还没执行过的迁移，成功后才开始提供服务；迁移失败时进程直接退出，日志里有具体的 SQL 错误，不会带着没迁移完的库运行。从接入迁移之前的老版本（v0.3.2 及更早）升级时，第一次启动会先把旧库补齐到基线结构，不需要手工处理。
 
-推荐用部署目录里的 `update.sh` 升级（`deploy.sh` 部署时已下载；也可以 `curl -fsSL https://raw.githubusercontent.com/zaylora/video-canvas/master/scripts/update.sh -o update.sh`）：
+推荐用部署目录里的 `update.sh` 升级（`deploy.sh` 部署时已下载；也可以 `curl -fsSL https://raw.githubusercontent.com/xiejiwu/video-canvas/master/scripts/update.sh -o update.sh`）：
 
 ```bash
 ./update.sh               # 升级到 GitHub 上最新的正式版本
