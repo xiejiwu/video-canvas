@@ -8,7 +8,7 @@ REPO="xiejiwu/video-canvas"
 RAW="https://raw.githubusercontent.com/$REPO"
 DIR="$PWD/video-canvas"
 ORIGIN=""
-TAG=""
+TAG="0.8.4"
 PORT="33030"
 
 while [ $# -gt 0 ]; do
