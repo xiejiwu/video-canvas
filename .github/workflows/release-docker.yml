@@ -1,10 +1,19 @@
 name: Release Docker images
 
 on:
+  # 自动发布：推送符合版本规范的 Tag 时触发。
   push:
     tags:
       - "v*"
       - "[0-9]*"
+  # 手动发布：在 Actions 页面选择工作流，并输入已存在的版本 Tag。
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "要构建和发布的版本 Tag（例如 v0.8.4 或 0.8.4）"
+        required: true
+        type: string
+        default: "v0.8.4"
 
 concurrency:
   group: release-docker-${{ github.ref }}
@@ -19,22 +28,32 @@ jobs:
   validate:
     name: Validate release inputs
     runs-on: ubuntu-latest
+    outputs:
+      release_tag: ${{ steps.release.outputs.tag }}
+      release_version: ${{ steps.release.outputs.version }}
+      minor_version: ${{ steps.release.outputs.minor }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Validate release tag
+        with:
+          ref: ${{ github.event.inputs.release_tag || github.ref }}
+      - name: Resolve release version
+        id: release
         env:
-          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ github.event.inputs.release_tag || github.ref_name }}
         run: |
           if [[ ! "$RELEASE_TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
             echo "Invalid release tag: $RELEASE_TAG (expected vMAJOR.MINOR.PATCH)"
             exit 1
           fi
+          echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+          VERSION_VALUE="${RELEASE_TAG#v}"
+          echo "version=$VERSION_VALUE" >> "$GITHUB_OUTPUT"
+          echo "minor=$(printf '%s' "$VERSION_VALUE" | cut -d. -f1-2)" >> "$GITHUB_OUTPUT"
 
       - name: Read confirmed release notes
         env:
-          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ github.event.inputs.release_tag || github.ref_name }}
         run: |
           VERSION_VALUE="${RELEASE_TAG#v}"
           test -s CHANGELOG.md
@@ -57,7 +76,7 @@ jobs:
 
       - name: Validate VERSION matches tag
         env:
-          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ github.event.inputs.release_tag || github.ref_name }}
         run: |
           VERSION_VALUE="${RELEASE_TAG#v}"
           if [ "$(tr -d '[:space:]' < VERSION)" != "$VERSION_VALUE" ]; then
@@ -78,6 +97,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.release_tag || github.ref }}
 
       - name: Set up Go
         uses: actions/setup-go@v6
@@ -136,7 +157,7 @@ jobs:
 
   docker:
     name: Build and publish images
-    needs: quality
+    needs: [validate, quality]
     runs-on: ubuntu-latest
     # 正常约 10 分钟；模拟器卡死时不用等默认的 360 分钟
     timeout-minutes: 30
@@ -146,6 +167,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.release_tag || github.ref }}
+
+      - name: Resolve source metadata
+        id: source
+        run: |
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "built_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GHCR
         uses: docker/login-action@v3
@@ -160,10 +189,10 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/video-canvas-backend
           tags: |
-            type=ref,event=tag
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable=${{ github.ref_type == 'tag' }}
+            type=raw,value=${{ needs.validate.outputs.release_tag }}
+            type=raw,value=${{ needs.validate.outputs.release_version }}
+            type=raw,value=${{ needs.validate.outputs.minor_version }}
+            type=raw,value=latest
 
       - name: Docker metadata (web)
         id: meta-web
@@ -171,10 +200,10 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/video-canvas-web
           tags: |
-            type=ref,event=tag
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable=${{ github.ref_type == 'tag' }}
+            type=raw,value=${{ needs.validate.outputs.release_tag }}
+            type=raw,value=${{ needs.validate.outputs.release_version }}
+            type=raw,value=${{ needs.validate.outputs.minor_version }}
+            type=raw,value=latest
 
       - name: Docker metadata (agent)
         id: meta-agent
@@ -182,10 +211,10 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/video-canvas-agent
           tags: |
-            type=ref,event=tag
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable=${{ github.ref_type == 'tag' }}
+            type=raw,value=${{ needs.validate.outputs.release_tag }}
+            type=raw,value=${{ needs.validate.outputs.release_version }}
+            type=raw,value=${{ needs.validate.outputs.minor_version }}
+            type=raw,value=latest
 
       - name: Docker metadata (updater)
         id: meta-updater
@@ -193,10 +222,10 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/video-canvas-updater
           tags: |
-            type=ref,event=tag
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable=${{ github.ref_type == 'tag' }}
+            type=raw,value=${{ needs.validate.outputs.release_tag }}
+            type=raw,value=${{ needs.validate.outputs.release_version }}
+            type=raw,value=${{ needs.validate.outputs.minor_version }}
+            type=raw,value=latest
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
@@ -220,8 +249,8 @@ jobs:
           labels: ${{ steps.meta-backend.outputs.labels }}
           build-args: |
             VERSION=${{ steps.meta-backend.outputs.version }}
-            COMMIT=${{ github.sha }}
-            BUILDTIME=${{ github.event.release.published_at || github.event.head_commit.timestamp }}
+            COMMIT=${{ steps.source.outputs.commit }}
+            BUILDTIME=${{ steps.source.outputs.built_at }}
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend
 
@@ -280,6 +309,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.release_tag || github.ref }}
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -341,7 +372,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           # 本 job 不 checkout 仓库，gh 找不到 .git，必须显式指定仓库
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ needs.validate.outputs.release_tag }}
         run: |
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release edit "$RELEASE_TAG" --title "$RELEASE_TAG" --notes-file release-notes.md
