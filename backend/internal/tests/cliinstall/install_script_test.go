@@ -17,7 +17,7 @@ import (
 	"video-canvas/internal/cliinstall"
 )
 
-const latest = "https://github.com/zaylora/video-canvas/releases/latest/download"
+const latest = "https://github.com/xiejiwu/video-canvas/releases/latest/download"
 
 // 假安装包的内容与它真实的 sha256
 const packageBody = "fake video-canvas-cli package"
@@ -203,7 +203,7 @@ func TestInstallSh_DownloadFailureMentionsMirrorInEveryLocale(t *testing.T) {
 
 func TestInstallSh_VersionAndMirrorOverrides(t *testing.T) {
 	res := runInstall(t, newFakeEnv(t, fakeOpts{}), "VC_CLI_VERSION=v0.7.3")
-	if want := "curl https://github.com/zaylora/video-canvas/releases/download/v0.7.3/video-canvas-cli.tgz"; !contains(res.calls, want) {
+	if want := "curl https://github.com/xiejiwu/video-canvas/releases/download/v0.7.3/video-canvas-cli.tgz"; !contains(res.calls, want) {
 		t.Fatalf("指定版本没走对应 tag：%v", res.calls)
 	}
 	res = runInstall(t, newFakeEnv(t, fakeOpts{}), "VC_DOWNLOAD_BASE=https://mirror.example.com/vc/")
@@ -238,7 +238,7 @@ func TestInstallSh_RejectsOldNodeBeforeDownloading(t *testing.T) {
 func TestScripts_AreStaticAndPointAtGitHubRelease(t *testing.T) {
 	for name, body := range map[string][]byte{"install.sh": cliinstall.UnixScript, "install.ps1": cliinstall.WindowsScript} {
 		s := string(body)
-		for _, want := range []string{"github.com/zaylora/video-canvas/releases", "video-canvas-cli.tgz", ".sha256", "skill install"} {
+		for _, want := range []string{"github.com/xiejiwu/video-canvas/releases", "video-canvas-cli.tgz", ".sha256", "skill install"} {
 			if !strings.Contains(s, want) {
 				t.Fatalf("%s 缺少 %q", name, want)
 			}
