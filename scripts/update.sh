@@ -298,6 +298,25 @@ if ! docker compose pull; then
   fail failed "拉取镜像失败，未改动运行中的服务"
 fi
 
+# bind mount 会遮蔽镜像内目录属主；升级前按目标 Backend 镜像中的 app UID/GID 修复宿主机素材目录。
+ensure_assets_permissions() {
+  local assets_dir="$ROOT/data/assets" backend_image app_uid app_gid
+  backend_image="$(docker compose images -q backend | head -n1)"
+  [ -n "$backend_image" ] || fail failed "无法确定 Backend 镜像，不能设置图片目录权限"
+  app_uid="$(docker run --rm --entrypoint sh "$backend_image" -c 'id -u app' 2>/dev/null)" \
+    || fail failed "无法读取 Backend 镜像中的 app UID"
+  app_gid="$(docker run --rm --entrypoint sh "$backend_image" -c 'id -g app' 2>/dev/null)" \
+    || fail failed "无法读取 Backend 镜像中的 app GID"
+  case "$app_uid:$app_gid" in *[!0-9:]*|:|*:) fail failed "Backend app UID/GID 无效：$app_uid:$app_gid" ;; esac
+  mkdir -p "$assets_dir"
+  chown "$app_uid:$app_gid" "$assets_dir"
+  find "$assets_dir" -mindepth 1 -type d -exec chown "$app_uid:$app_gid" {} +
+  chmod 755 "$assets_dir"
+  find "$assets_dir" -mindepth 1 -type d -exec chmod u+rwx {} +
+  echo "    图片目录权限已设置：$assets_dir（app=$app_uid:$app_gid）"
+}
+ensure_assets_permissions
+
 # ---------- 3. 备份数据库（拉取成功后才备份，镜像拉不下来就不白做） ----------
 
 if [ "$BACKUP" = true ]; then
