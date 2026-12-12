@@ -22,8 +22,8 @@ case "$1" in
   info) exit 0 ;;
   run)
     case "$*" in
-      *"id -u app"*) printf '100\\n' ;;
-      *"id -g app"*) printf '101\\n' ;;
+      *"id -u app"*) printf '100\n' ;;
+      *"id -g app"*) printf '101\n' ;;
     esac
     exit 0 ;;
   compose)
@@ -32,7 +32,7 @@ case "$1" in
       version) exit 0 ;;
       pull) exit "$(rc pull_rc)" ;;
       config)
-        [ "$2" = "--images" ] && printf 'ghcr.io/xiejiwu/video-canvas-backend:1.1.0\\n'
+        [ "$2" = "--images" ] && printf 'ghcr.io/xiejiwu/video-canvas-backend:1.1.0\n'
         exit 0 ;;
       ps)
         case "$*" in
