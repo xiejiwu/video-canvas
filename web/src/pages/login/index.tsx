@@ -147,11 +147,15 @@ export default function Login() {
     <main className="bg-stage text-on-stage relative h-svh min-h-[620px] overflow-hidden">
       <LoginStage>{player.count > 0 && <ShowcaseLayers player={player} />}</LoginStage>
 
-      <header className="absolute inset-x-0 top-0 z-10 flex h-16 items-center justify-between px-4 md:h-18 md:px-8">
+      <header
+        className="absolute inset-x-0 top-0 z-10 flex h-16 items-center justify-between px-4 md:h-18 md:px-8"
+      >
         <div className="flex items-center gap-2.5 text-lg font-semibold tracking-wide">
           <Logo size={32} bright />
           DUANJU.DIY
-          <span className="border-stage-glass-border text-on-stage-muted ml-1 border-l pl-3 text-[13px] font-normal tracking-normal max-md:hidden">
+          <span
+            className="border-stage-glass-border text-on-stage-muted ml-1 border-l pl-3 text-[13px] font-normal tracking-normal max-md:hidden"
+          >
             {BRAND_SLOGAN}
           </span>
         </div>
@@ -178,7 +182,9 @@ export default function Login() {
       </header>
 
       {/* 卡片展开时标题上移、缩小，副标题和角标淡出，把位置让给卡片 */}
-      <div className="absolute inset-0 z-[5] flex flex-col items-center justify-center px-4 pb-[10svh]">
+      <div
+        className="absolute inset-0 z-[5] flex flex-col items-center justify-center px-4 pb-[10svh]"
+      >
         <span
           className={cn(
             "bg-stage-glass border-stage-glass-border text-on-stage-muted inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs tracking-[0.12em] backdrop-blur-md transition-opacity duration-200",
@@ -234,7 +240,9 @@ export default function Login() {
       </div>
 
       {player.current && (
-        <footer className="absolute inset-x-4 bottom-5 z-[5] flex flex-col items-stretch gap-3.5 md:inset-x-8 md:bottom-7 md:flex-row md:items-end md:justify-between md:gap-6">
+        <footer
+          className="absolute inset-x-4 bottom-5 z-[5] flex flex-col items-stretch gap-3.5 md:inset-x-8 md:bottom-7 md:flex-row md:items-end md:justify-between md:gap-6"
+        >
           <ShowcaseCaption
             item={player.current}
             instant={player.reducedMotion}
