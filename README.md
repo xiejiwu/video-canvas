@@ -1,20 +1,20 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/logo-dark.svg" />
-    <img src="docs/assets/brand/logo-light.svg" alt="连镜 Logo" width="88" />
+    <img src="docs/assets/brand/logo-light.svg" alt="DUANJU.DIY Logo" width="88" />
   </picture>
 </p>
 
 <div align="center">
 
-# 连镜
+# DUANJU.DIY
 
 **有想法，就能出片。**
 
 让 AI 视频创作不再有门槛，每个人都能把自己的想法做出来。
 
 导入一部小说、一组商品图，或者只是一个念头，
-连镜帮你拆出角色和分镜，在画布上连成流程，一步步做成视频。
+DUANJU.DIY帮你拆出角色和分镜，在画布上连成流程，一步步做成视频。
 
 [在线体验](https://canvas.vbing.site) · [你能做什么](#你能做什么) · [自己部署](#自己部署) · [English](README.en.md)
 
@@ -117,7 +117,7 @@
 
 ## 自己部署
 
-想给团队共用，或者让数据留在自己手里？连镜可以一条命令自托管。
+想给团队共用，或者让数据留在自己手里？DUANJU.DIY可以一条命令自托管。
 
 - **多人共用**：账号、积分（提交时冻结，成功扣除，失败或取消退回）、在线充值、用量记录和操作审计，都在管理后台里。
 - **模型自己接**：每种供应商协议是一个 JS 插件，运行在没有网络、文件和定时器权限的隔离进程里。渠道 Key 加密保存，只能写入，不能读出；画布 Agent 是独立服务，不持有渠道密钥。
@@ -182,16 +182,16 @@ flowchart LR
 
 ## 参与贡献
 
-欢迎提交 Issue、功能建议和 Pull Request。如果你正在使用连镜，也欢迎分享你的作品、工作流和使用体验。
+欢迎提交 Issue、功能建议和 Pull Request。如果你正在使用DUANJU.DIY，也欢迎分享你的作品、工作流和使用体验。
 
 开始贡献前，请先阅读 [贡献指南](CONTRIBUTING.md)（如何提 Issue 和 PR）和 [开发指南](docs/development.md)（环境、规范、提交前检查）。
 
-如果连镜对你有帮助，欢迎给项目一个 ⭐ Star，让更多创作者发现它。
+如果DUANJU.DIY对你有帮助，欢迎给项目一个 ⭐ Star，让更多创作者发现它。
 
-感谢每一位参与连镜的贡献者：
+感谢每一位参与DUANJU.DIY的贡献者：
 
 <a href="https://github.com/zaylora/video-canvas/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=zaylora/video-canvas" alt="连镜贡献者" />
+  <img src="https://contrib.rocks/image?repo=zaylora/video-canvas" alt="DUANJU.DIY贡献者" />
 </a>
 
 ## 致谢与社区
@@ -206,14 +206,14 @@ flowchart LR
     <th>加入交流群</th>
   </tr>
   <tr>
-    <td><img src="docs/assets/community/wechat-author.jpg" alt="连镜作者微信二维码" width="240" /></td>
-    <td><img src="docs/assets/community/wechat-group.jpg" alt="连镜微信交流群二维码" width="240" /></td>
+    <td><img src="docs/assets/community/wechat-author.jpg" alt="DUANJU.DIY作者微信二维码" width="240" /></td>
+    <td><img src="docs/assets/community/wechat-group.jpg" alt="DUANJU.DIY微信交流群二维码" width="240" /></td>
   </tr>
 </table>
 
 ## 支持与赞助
 
-如果连镜对你有所帮助，欢迎用微信扫码请作者喝杯咖啡，支持项目的持续开发和维护。
+如果DUANJU.DIY对你有所帮助，欢迎用微信扫码请作者喝杯咖啡，支持项目的持续开发和维护。
 
 <a href="docs/assets/screenshots/%E6%94%B6%E6%AC%BE%E7%A0%81.jpg"><img src="docs/assets/screenshots/%E6%94%B6%E6%AC%BE%E7%A0%81.jpg" alt="微信收款码" width="240" /></a>
 
