@@ -208,7 +208,11 @@ export default function Login() {
             open={cardOpen}
             idea={idea}
             title={
-              activeMode === "login" ? "登录" : activeMode === "forgot" ? "找回密码" : "加入 DUANJU.DIY"
+              activeMode === "login"
+                ? "登录"
+                : activeMode === "forgot"
+                  ? "找回密码"
+                  : "加入 DUANJU.DIY"
             }
             onIdeaChange={setIdea}
             onStart={() => openCard(registerOpen ? "register" : "login")}
