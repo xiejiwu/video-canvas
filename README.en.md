@@ -1,20 +1,20 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/logo-dark.svg" />
-    <img src="docs/assets/brand/logo-light.svg" alt="连镜 Logo" width="88" />
+    <img src="docs/assets/brand/logo-light.svg" alt="DUANJU.DIY Logo" width="88" />
   </picture>
 </p>
 
 <div align="center">
 
-# 连镜
+# DUANJU.DIY
 
 **Got an idea? Make the video.**
 
 Take the barrier out of AI video creation, so everyone can turn their own ideas into reality.
 
 Import a novel, a set of product images, or just a passing thought.
-连镜 breaks it into characters and shots, connects the steps on a canvas, and turns it into video, one step at a time.
+DUANJU.DIY breaks it into characters and shots, connects the steps on a canvas, and turns it into video, one step at a time.
 
 [Live demo](https://canvas.vbing.site) · [What you can do](#what-you-can-do) · [Self-hosting](#self-hosting) · [简体中文](README.md)
 
@@ -111,7 +111,7 @@ When you self-host, which models you can actually use depends on what you config
 
 ## Self-hosting
 
-Want to share it with a team, or keep your data in your own hands? 连镜 can be self-hosted with one command.
+Want to share it with a team, or keep your data in your own hands? DUANJU.DIY can be self-hosted with one command.
 
 - **Shared by many users**: accounts, credits (frozen on submission, charged on success, refunded on failure or cancellation), online top-up, usage records and audit logs, all in the admin console.
 - **Bring your own models**: each provider protocol is a JS plugin running in an isolated process with no network, file or timer access. Channel keys are stored encrypted and are write-only; the canvas Agent is a separate service and holds no channel keys.
@@ -180,16 +180,16 @@ Most documents are currently in Chinese.
 
 ## Contributing
 
-Issues, feature requests and pull requests are welcome. If you use 连镜, we would also love to hear about your creations, your workflow and any problems you run into.
+Issues, feature requests and pull requests are welcome. If you use DUANJU.DIY, we would also love to hear about your creations, your workflow and any problems you run into.
 
 Before contributing, read the [contributing guide](CONTRIBUTING.en.md) (how to file issues and open pull requests) and the [development guide](docs/development.en.md) (environment setup, coding standards, pre-submit checks).
 
-If 连镜 is useful to you, a ⭐ Star helps more creators find it.
+If DUANJU.DIY is useful to you, a ⭐ Star helps more creators find it.
 
-Thanks to everyone who has contributed to 连镜:
+Thanks to everyone who has contributed to DUANJU.DIY:
 
 <a href="https://github.com/zaylora/video-canvas/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=zaylora/video-canvas" alt="连镜 contributors" />
+  <img src="https://contrib.rocks/image?repo=zaylora/video-canvas" alt="DUANJU.DIY contributors" />
 </a>
 
 ## Community
@@ -204,8 +204,8 @@ Thanks to everyone who has contributed to 连镜:
     <th>WeChat group</th>
   </tr>
   <tr>
-    <td><img src="docs/assets/community/wechat-author.jpg" alt="连镜 author WeChat QR code" width="240" /></td>
-    <td><img src="docs/assets/community/wechat-group.jpg" alt="连镜 WeChat group QR code" width="240" /></td>
+    <td><img src="docs/assets/community/wechat-author.jpg" alt="DUANJU.DIY author WeChat QR code" width="240" /></td>
+    <td><img src="docs/assets/community/wechat-group.jpg" alt="DUANJU.DIY WeChat group QR code" width="240" /></td>
   </tr>
 </table>
 
