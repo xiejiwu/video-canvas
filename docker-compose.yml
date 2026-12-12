@@ -59,7 +59,7 @@ services:
       # 一键升级（可选，见下方 updater）：与 updater 共用的 token，为空表示没启用
       APP_UPDATE_UPDATER_TOKEN: ${UPDATER_TOKEN:-}
     volumes:
-      - backend_assets:/app/data/assets
+      - ./data/assets:/app/data/assets
       # 日志：app.log（过程和结果，保留 30 天）、payload.log（每次上游调用的请求和响应全文，保留 7 天）
       # 查看：docker compose exec backend grep '<编号>' /app/logs/app.log
       - backend_logs:/app/logs
