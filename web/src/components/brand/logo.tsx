@@ -42,7 +42,7 @@ function BeamGradient({ id, beam }: { id: string; beam: string }) {
 }
 
 /**
- * 「连镜」的 Logo「流光」：两道毛笔弧是取景框，中间一缕琥珀色的 S 形光穿过。
+ * 「DUANJU.DIY」的 Logo「流光」：两道毛笔弧是取景框，中间一缕琥珀色的 S 形光穿过。
  * 弧用 currentColor 跟随文字色；光用品牌 token，深浅主题各取一档，
  * 压在视频上的场景传 bright 用永远偏亮的那一档。
  * @param size 边长（px），不超过 24 时自动换小尺寸版
