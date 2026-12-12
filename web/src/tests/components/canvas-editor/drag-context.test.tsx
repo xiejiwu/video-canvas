@@ -46,6 +46,9 @@ const canvas: CanvasDetailDto = {
 
 async function mountEditor(mode: "personal" | "collaboration", withAssetList = false) {
   const dom = await installStaticMotionDom();
+  const { useDirectorStore } = await import("@/store/director");
+  // DirectorStore 是模块级单例；清掉其他测试留下的导演台会话，避免挂载时误启动 WebGL 预览。
+  useDirectorStore.getState().reset();
   const get = spyOn(service, "get").mockImplementation(async (url) => {
     if (url.includes("/mentions") || url === "/virtual-humans") return { items: [] };
     if (url.endsWith("/comments")) return { comments: [], usernames: {} };
@@ -255,6 +258,7 @@ async function mountEditor(mode: "personal" | "collaboration", withAssetList = f
       change([{ id: "dragged", type: "position", position: { x: 64, y: 0 }, dragging: true }]),
     dispose: async () => {
       await view.unmount();
+      useDirectorStore.getState().reset();
       await dom.flush();
       canvasNodeTypes.canvas = NodeView;
       get.mockRestore();
