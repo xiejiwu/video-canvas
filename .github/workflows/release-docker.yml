@@ -49,7 +49,7 @@ jobs:
           echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
           VERSION_VALUE="${RELEASE_TAG#v}"
           echo "version=$VERSION_VALUE" >> "$GITHUB_OUTPUT"
-          echo "minor=${VERSION_VALUE%.*}" >> "$GITHUB_OUTPUT"
+          echo "minor=$(printf '%s' "$VERSION_VALUE" | cut -d. -f1-2)" >> "$GITHUB_OUTPUT"
 
       - name: Read confirmed release notes
         env:
