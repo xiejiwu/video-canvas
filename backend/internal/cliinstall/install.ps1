@@ -1,4 +1,4 @@
-# 连镜（video-canvas）命令行一键安装（Windows）：装 CLI 并把配套技能装进终端助手。
+# DUANJU.DIY（video-canvas）命令行一键安装（Windows）：装 CLI 并把配套技能装进终端助手。
 # PowerShell：irm <站点>/api/v1/cli/install.ps1 | iex
 # CMD：powershell -NoProfile -ExecutionPolicy Bypass -Command "irm <站点>/api/v1/cli/install.ps1 | iex"
 #
