@@ -301,7 +301,7 @@ fi
 # bind mount 会遮蔽镜像内目录属主；升级前按目标 Backend 镜像中的 app UID/GID 修复宿主机素材目录。
 ensure_assets_permissions() {
   local assets_dir="$ROOT/data/assets" backend_image app_uid app_gid
-  backend_image="$(docker compose images -q backend | head -n1)"
+  backend_image="$(docker compose config --images | grep 'video-canvas-backend:' | head -n1)"
   [ -n "$backend_image" ] || fail failed "无法确定 Backend 镜像，不能设置图片目录权限"
   app_uid="$(docker run --rm --entrypoint sh "$backend_image" -c 'id -u app' 2>/dev/null)" \
     || fail failed "无法读取 Backend 镜像中的 app UID"
